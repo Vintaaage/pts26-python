@@ -2,7 +2,8 @@ import json
 from typing import Callable, Sequence
 from power_grid.interfaces import (
     InterfaceStepListener, InterfaceCheckAndBumpStepPowerPlantMarket,
-    InterfaceBureaucracyPowerPlantMarket)
+    InterfaceBureaucracyPowerPlantMarket,
+    InterfaceAuctionPowerPlantsPowerPlantMarket)
 from power_grid.simple_types import PowerPlant, PowerPlantNumber, RequestError
 
 Shuffle = Callable[[Sequence[PowerPlant]], list[PowerPlant]]
@@ -10,7 +11,8 @@ Shuffle = Callable[[Sequence[PowerPlant]], list[PowerPlant]]
 
 class PowerPlantMarket(InterfaceStepListener,
                        InterfaceCheckAndBumpStepPowerPlantMarket,
-                       InterfaceBureaucracyPowerPlantMarket):
+                       InterfaceBureaucracyPowerPlantMarket,
+                       InterfaceAuctionPowerPlantsPowerPlantMarket):
     CURRENT_MARKET_SIZE = 4
     MARKET_SIZE = 8
 
@@ -111,8 +113,7 @@ class PowerPlantMarket(InterfaceStepListener,
             "current_market": [x.number.number for x in self.current_market],
             "future_market": [x.number.number for x in self.future_market],
             "step3": self._step3,
-            "discounted": (self._discounted.number
-                           if self._discounted is not None else None),
+            "discounted": (self._discounted.number if self._discounted is not None else None),
         })
 
     def _place_discount(self) -> None:

@@ -1,6 +1,10 @@
 # pylint: disable=unused-argument, duplicate-code
 from typing import Sequence
-from power_grid.simple_types import (Resource, PlayerColor, PowerPlantNumber, RequestError)
+from power_grid.simple_types import (Resource,
+                                     PlayerColor,
+                                     PowerPlant,
+                                     PowerPlantNumber,
+                                     RequestError)
 
 
 class InterfaceResourcePoolResourceMarket:
@@ -79,4 +83,29 @@ class InterfaceBuildingHousesTowns:
         assert False
 
     def get_max_number_of_houses(self) -> int:
+        assert False
+
+class InterfaceAuctionPowerPlantsPowerPlantMarket:
+    def can_take_power_plant(self, ppn: PowerPlantNumber,
+                             price: int) -> RequestError | None:
+        assert False
+
+    def take_power_plant(self, ppn: PowerPlantNumber) -> PowerPlant:
+        assert False
+
+    def remove_discounted_power_plant(self) -> None:
+        assert False
+
+
+class InterfaceAuctionPowerPlantsPlayerBoard:
+    def has_enough_money(self, amount: int) -> bool:
+        assert False
+
+    def receive_power_plant(self, power_plant: PowerPlant,
+                            price: int) -> bool:
+        assert False
+
+    def remove_power_plant(
+            self, ppn: PowerPlantNumber,
+            removed_resources: Sequence[Resource]) -> RequestError | None:
         assert False
