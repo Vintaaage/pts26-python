@@ -1,6 +1,8 @@
 import json
 from typing import Sequence
-from power_grid.interfaces import InterfaceDeterminePlayerOrderPlayerBoard
+from power_grid.interfaces import (
+    InterfaceDeterminePlayerOrderPlayerBoard,
+    InterfaceAuctionPowerPlantsPlayerBoard)
 from power_grid.player_money import PlayerMoney
 from power_grid.player_power_plants import PlayerPowerPlants
 from power_grid.player_resources import PlayerResources
@@ -8,7 +10,8 @@ from power_grid.simple_types import (
     PlayerColor, PowerPlant, PowerPlantNumber, RequestError, Resource)
 
 
-class PlayerBoardFacade(InterfaceDeterminePlayerOrderPlayerBoard):
+class PlayerBoardFacade(InterfaceDeterminePlayerOrderPlayerBoard,
+                        InterfaceAuctionPowerPlantsPlayerBoard):
     _money: PlayerMoney
     _power_plants: PlayerPowerPlants
     _resources: PlayerResources
