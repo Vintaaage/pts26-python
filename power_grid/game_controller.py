@@ -175,6 +175,8 @@ class GameController:  # pylint: disable=too-many-instance-attributes
         if isinstance(result, RequestError):
             return result
         if result == PhaseStatus.PHASE_ENDS:
+            if self._is_first_turn:
+                self._order = self._order_determiner.reorder()
             self._step.check_and_bump_to_step3()
             self._phase = GamePhase.BUY_RESOURCES
             self._buying.start_phase(self._order)
