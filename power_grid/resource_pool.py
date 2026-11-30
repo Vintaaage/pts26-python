@@ -9,13 +9,18 @@ from power_grid.simple_types import Resource
 
 class ResourcePool(InterfaceResourcePoolResourceMarket, InterfaceBureaucracyResourcePool):
     _resources: dict[Resource, int]
+    _storage_resource: Resource | None
 
-    def __init__(self, resources: Sequence[Resource] = ()):
+    def __init__(self, resources: Sequence[Resource] = (),
+                 storage_resource: Resource | None = None):
         counts = Counter(resources)
         self._resources = {x: counts[x] for x in Resource}
+        self._storage_resource = storage_resource
 
     def can_take_resources_from_storage_space(
             self, resources: Sequence[Resource]) -> bool:
+        if any(x != self._storage_resource for x in resources):
+            return False
         counts = Counter(resources)
         return all(counts[x] <= self._resources[x] for x in Resource)
 

@@ -58,8 +58,8 @@ def play_until_building(game: PowerGridGameAdapter,
     state_of(game.select_power_plant_to_bid(RED, 3, 3))
     state_of(game.do_not_bid_for_current_power_plant(BLUE))
     state_of(game.select_power_plant_to_bid(BLUE, 4, 4))
-    state_of(game.buy_resources(BLUE, "CC" if blue_buys_resources else ""))
     state_of(game.buy_resources(RED, "OO"))
+    state_of(game.buy_resources(BLUE, "CC" if blue_buys_resources else ""))
 
 
 class TestIntegration(unittest.TestCase):
@@ -70,7 +70,8 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(state["phase_state"]["bidding"]["turn"], "blue")
 
         self.assertIsInstance(game.buy_resources(RED, "OO"), RequestError)
-        self.assertIsInstance(game.select_power_plant_to_bid(BLUE, 4, 4), RequestError)
+        self.assertIsInstance(game.select_power_plant_to_bid(BLUE, 4, 4),
+                              RequestError)
         state = state_of(game.do_not_bid_for_current_power_plant(BLUE))
         self.assertEqual(state["players"]["red"]["money"], 47)
         self.assertEqual(state["players"]["red"]["power_plants"], [3])
@@ -78,22 +79,22 @@ class TestIntegration(unittest.TestCase):
         state = state_of(game.select_power_plant_to_bid(BLUE, 4, 4))
         self.assertEqual(state["phase"], "buy_resources")
         self.assertEqual(state["players"]["blue"]["money"], 46)
+        self.assertEqual(state["order"], ["blue", "red"])
 
-        state = state_of(game.buy_resources(BLUE, "CC"))
-        self.assertEqual(state["players"]["blue"]["resources"],
-                         ["coal", "coal"])
-        self.assertEqual(state["players"]["blue"]["money"], 44)
-        self.assertIsInstance(game.buy_resources(RED, "UU"), RequestError)
         state = state_of(game.buy_resources(RED, "OO"))
-        self.assertEqual(state["phase"], "buy_houses")
+        self.assertEqual(state["players"]["red"]["resources"], ["oil", "oil"])
         self.assertEqual(state["players"]["red"]["money"], 45)
+        self.assertIsInstance(game.buy_resources(BLUE, "OO"), RequestError)
+        state = state_of(game.buy_resources(BLUE, "CC"))
+        self.assertEqual(state["phase"], "buy_houses")
+        self.assertEqual(state["players"]["blue"]["money"], 44)
 
-        state = state_of(game.buy_houses(BLUE, ["A"]))
-        self.assertEqual(state["players"]["blue"]["money"], 34)
         state = state_of(game.buy_houses(RED, ["B"]))
+        self.assertEqual(state["players"]["red"]["money"], 35)
+        state = state_of(game.buy_houses(BLUE, ["A"]))
         self.assertEqual(state["phase"], "bureaucracy")
         self.assertEqual(state["step"], 1)
-        self.assertEqual(state["players"]["red"]["money"], 35)
+        self.assertEqual(state["players"]["blue"]["money"], 34)
 
         state_of(game.use_power_plants(RED, [3], "OO"))
         state = state_of(game.use_power_plants(BLUE, [4], "CC"))
@@ -109,8 +110,8 @@ class TestIntegration(unittest.TestCase):
     def test_game_ends_after_building_houses(self) -> None:
         game = create_adapter(houses_to_end_game=1)
         play_until_building(game, blue_buys_resources=False)
-        state_of(game.buy_houses(BLUE, ["A"]))
-        state = state_of(game.buy_houses(RED, ["B"]))
+        state_of(game.buy_houses(RED, ["B"]))
+        state = state_of(game.buy_houses(BLUE, ["A"]))
         self.assertEqual(state["phase"], "game_end")
         self.assertEqual(state["result"], ["red", "blue"])
         self.assertIsInstance(game.use_power_plants(RED, [3], "OO"),
